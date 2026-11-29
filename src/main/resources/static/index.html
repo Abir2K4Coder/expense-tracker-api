@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense & Budget Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #1f2937;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 {
+            font-size: 1.6rem;
+            color: #111827;
+        }
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #ffffff;
+            padding: 18px 20px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-left: 4px solid #2563eb;
+        }
+        .stat-card.budget { border-left-color: #10b981; }
+        .stat-card.remaining { border-left-color: #f59e0b; }
+        .stat-card span {
+            font-size: 0.85rem;
+            color: #6b7280;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .stat-card strong {
+            font-size: 1.5rem;
+            color: #111827;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 20px;
+        }
+        @media (max-width: 820px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            color: #111827;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #374151;
+        }
+        input, select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        button.secondary {
+            background-color: #10b981;
+        }
+        button.secondary:hover {
+            background-color: #059669;
+        }
+        button.delete-btn {
+            background-color: #ef4444;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            width: auto;
+        }
+        button.delete-btn:hover {
+            background-color: #dc2626;
+        }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .alert.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .alert.success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        .budget-item {
+            margin-bottom: 14px;
+        }
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            margin-bottom: 4px;
+        }
+        .progress-bg {
+            background-color: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        .progress-fill.over {
+            background-color: #ef4444;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .badge {
+            background-color: #e0e7ff;
+            color: #1e40af;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+        .filter-row select {
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Expense & Budget Tracker</h1>
+        <input type="month" id="monthPicker" style="max-width: 180px;">
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="summary-bar">
+        <div class="stat-card">
+            <span>Total Spent (Selected Month)</span>
+            <strong id="totalSpentDisplay">₹0.00</strong>
+        </div>
+        <div class="stat-card budget">
+            <span>Total Monthly Budget</span>
+            <strong id="totalBudgetDisplay">₹0.00</strong>
+        </div>
+        <div class="stat-card remaining">
+            <span>Remaining Budget</span>
+            <strong id="remainingBudgetDisplay">₹0.00</strong>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <h2>Add New Expense</h2>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="expTitle" placeholder="e.g., Lunch, Metro Card" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" step="0.01" id="expAmount" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="expCategory" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="expDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (Optional)</label>
+                        <input type="text" id="expNotes" placeholder="Short note">
+                    </div>
+                    <button type="submit">Add Expense</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Create Category</h2>
+                <form id="categoryForm">
+                    <div class="form-group">
+                        <label>Category Name</label>
+                        <input type="text" id="catName" placeholder="e.g., Food, Rent, Travel" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Budget (₹)</label>
+                        <input type="number" step="0.01" id="catBudget" placeholder="5000" required>
+                    </div>
+                    <button type="submit" class="secondary">Save Category</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>Category Budget Breakdown</h2>
+                <div id="budgetBreakdown">
+                    <p style="color: #6b7280; font-size: 0.9rem;">No categories yet. Add one on the left.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="filter-row">
+                    <h2 style="border: none; margin: 0; padding: 0;">Recent Expenses</h2>
+                    <select id="filterCategory">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '/api';
+
+    const monthPicker = document.getElementById('monthPicker');
+    const expDateInput = document.getElementById('expDate');
+
+    // Set default date & current month
+    const today = new Date();
+    expDateInput.value = today.toISOString().split('T')[0];
+    monthPicker.value = today.toISOString().slice(0, 7);
+
+    function showAlert(message, type = 'success') {
+        const box = document.getElementById('alertBox');
+        box.textContent = message;
+        box.className = `alert ${type}`;
+        box.style.display = 'block';
+        setTimeout(() => { box.style.display = 'none'; }, 3500);
+    }
+
+    async function loadCategories() {
+        const res = await fetch(`${API_BASE}/categories`);
+        const categories = await res.json();
+
+        const expCategory = document.getElementById('expCategory');
+        const filterCategory = document.getElementById('filterCategory');
+
+        expCategory.innerHTML = '';
+        filterCategory.innerHTML = '<option value="ALL">All Categories</option>';
+
+        categories.forEach(cat => {
+            expCategory.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            filterCategory.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+        });
+    }
+
+    async function loadSummary() {
+        const [year, month] = monthPicker.value.split('-');
+        const res = await fetch(`${API_BASE}/expenses/summary?month=${parseInt(month)}&year=${parseInt(year)}`);
+        const data = await res.json();
+
+        const totalSpent = Number(data.totalSpent || 0);
+        let totalBudget = 0;
+
+        const breakdownDiv = document.getElementById('budgetBreakdown');
+        breakdownDiv.innerHTML = '';
+
+        const entries = Object.entries(data.categories || {});
+        if (entries.length === 0) {
+            breakdownDiv.innerHTML = '<p style="color: #6b7280; font-size: 0.9rem;">No categories created yet.</p>';
+        }
+
+        entries.forEach(([name, info]) => {
+            const spent = Number(info.spent || 0);
+            const budget = Number(info.budget || 0);
+            totalBudget += budget;
+
+            const pct = budget > 0 ? Math.min((spent / budget) * 100, 100) : 0;
+            const isOver = budget > 0 && spent > budget;
+
+            breakdownDiv.innerHTML += `
+                <div class="budget-item">
+                    <div class="budget-header">
+                        <strong>${name}</strong>
+                        <span>₹${spent.toFixed(2)} / ₹${budget.toFixed(2)}</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill ${isOver ? 'over' : ''}" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        });
+
+        const remaining = totalBudget - totalSpent;
+        document.getElementById('totalSpentDisplay').textContent = `₹${totalSpent.toFixed(2)}`;
+        document.getElementById('totalBudgetDisplay').textContent = `₹${totalBudget.toFixed(2)}`;
+        document.getElementById('remainingBudgetDisplay').textContent = `₹${remaining.toFixed(2)}`;
+    }
+
+    async function loadExpenses() {
+        const selectedCat = document.getElementById('filterCategory').value;
+        const url = selectedCat === 'ALL'
+            ? `${API_BASE}/expenses`
+            : `${API_BASE}/expenses/category/${selectedCat}`;
+
+        const res = await fetch(url);
+        const expenses = await res.json();
+
+        const tbody = document.getElementById('expenseTableBody');
+        tbody.innerHTML = '';
+
+        if (expenses.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280;">No expenses recorded yet.</td></tr>';
+            return;
+        }
+
+        expenses.forEach(exp => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${exp.expenseDate}</td>
+                    <td>
+                        <strong>${exp.title}</strong>
+                        ${exp.notes ? `<div style="font-size:0.78rem; color:#6b7280;">${exp.notes}</div>` : ''}
+                    </td>
+                    <td><span class="badge">${exp.category.name}</span></td>
+                    <td><strong>₹${Number(exp.amount).toFixed(2)}</strong></td>
+                    <td><button class="delete-btn" onclick="deleteExpense(${exp.id})">Delete</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('catName').value;
+        const monthlyBudget = parseFloat(document.getElementById('catBudget').value);
+
+        const res = await fetch(`${API_BASE}/categories`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, monthlyBudget })
+        });
+
+        if (res.ok) {
+            document.getElementById('categoryForm').reset();
+            showAlert('Category added successfully!');
+            await refreshAll();
+        } else {
+            const err = await res.json();
+            showAlert(err.message || 'Failed to add category', 'error');
+        }
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const categoryId = document.getElementById('expCategory').value;
+        if (!categoryId) {
+            showAlert('Please create a category first.', 'error');
+            return;
+        }
+
+        const payload = {
+            title: document.getElementById('expTitle').value,
+            amount: parseFloat(document.getElementById('expAmount').value),
+            expenseDate: document.getElementById('expDate').value,
+            notes: document.getElementById('expNotes').value
+        };
+
+        const res = await fetch(`${API_BASE}/expenses?categoryId=${categoryId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            document.getElementById('expTitle').value = '';
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expNotes').value = '';
+            showAlert('Expense recorded!');
+            await refreshAll();
+        } else {
+            const err = await res.json();
+            showAlert(err.message || 'Failed to add expense', 'error');
+        }
+    });
+
+    async function deleteExpense(id) {
+        const res = await fetch(`${API_BASE}/expenses/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+            showAlert('Expense deleted.');
+            await refreshAll();
+        }
+    }
+
+    document.getElementById('filterCategory').addEventListener('change', loadExpenses);
+    monthPicker.addEventListener('change', loadSummary);
+
+    async function refreshAll() {
+        await loadCategories();
+        await loadSummary();
+        await loadExpenses();
+    }
+
+    refreshAll();
+</script>
+</body>
+</html>
